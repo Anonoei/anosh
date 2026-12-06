@@ -7,7 +7,8 @@ alias help="run-help"
 # Add default args
 alias cp='cp -i'
 alias mv='mv -i'
-alias rm='trash -v'
+# Only redirect rm to trash when trash exists, otherwise rm would break
+command -v trash &>/dev/null && alias rm='trash -v'
 alias mkdir='mkdir -p'
 alias less='less -R'
 
