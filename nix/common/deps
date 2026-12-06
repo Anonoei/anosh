@@ -3,7 +3,6 @@
 # (also called by the installer). Nothing here runs at shell startup.
 #
 # Overrides (env): ANOSH_NAVI_VERSION
-set -u
 
 ANOSH_ROOT="${ANOSH_ROOT:-$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)}"
 BIN="$ANOSH_ROOT/plugins/bin"
