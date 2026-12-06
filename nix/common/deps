@@ -47,11 +47,12 @@ function dep_zoxide {
 function dep_atuin {
     _need atuin || return 0
     echo "Installing atuin..."
-    sh <(curl --proto '=https' --tlsv1.2 -LsSf https://github.com/atuinsh/atuin/releases/latest/download/atuin-installer.sh) --no-modify-path || return 1
+    ATUIN_NO_MODIFY_PATH=1 sh <(curl --proto '=https' --tlsv1.2 -LsSf https://github.com/atuinsh/atuin/releases/latest/download/atuin-installer.sh) || return 1
     mv "${HOME}/.atuin/bin/atuin" "$BIN/atuin"
     [[ -f "${HOME}/.atuin/bin/atuin-update" ]] && mv "${HOME}/.atuin/bin/atuin-update" "$BIN/atuin-update"
     rm -rf "${HOME}/.atuin"
-    "$BIN/atuin" import auto
+    # importing needs an existing shell history; not fatal without one
+    "$BIN/atuin" import auto || echo "atuin: history import skipped"
 }
 
 function dep_navi {
