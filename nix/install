@@ -22,11 +22,10 @@ ANOSH_SHELLS=(bash zsh pwsh)
 ARG_SHELL=
 ARG_PLUGINS=0
 ARG_USER=0
-ARG_LOCAL=0
 
 function _show_help {
     echo "AnoSH installer"
-    echo " <shell>       : one of (${ANOSH_SHELLS[@]})"
+    echo " <shell>       : one of (${ANOSH_SHELLS[*]})"
     echo " -h|--help     : show this message"
     echo " -p|--plugins  : delete anosh/plugins"
     echo " -u|--user     : delete user settings"
@@ -139,7 +138,7 @@ then
         shift
     fi
 
-    if [[ ! ${ANOSH_SHELLS[@]} =~ "$ARG_SHELL" ]]; then
+    if [[ " ${ANOSH_SHELLS[*]} " != *" $ARG_SHELL "* ]]; then
         echo "Unknown shell $ARG_SHELL"
         _show_help
         exit 3

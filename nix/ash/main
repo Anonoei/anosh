@@ -20,7 +20,7 @@ function _extra_anosh_help {
 }
 
 function _extra_anosh_install {
-    $SHELL <(curl -sS "https://raw.githubusercontent.com/Anonoei/anosh/main/nix/install") $*
+    $SHELL <(curl -sS "https://raw.githubusercontent.com/Anonoei/anosh/main/nix/install") "$@"
 }
 
 function _extra_anosh_reinstall {
@@ -45,9 +45,10 @@ function _extra_anosh_uninstall {
 }
 
 function _extra_anosh_remote_version {
-    local remote=$(curl -sS https://raw.githubusercontent.com/Anonoei/anosh/refs/heads/main/nix//main 2>/dev/null | grep "ANOSH_VERSION" | tail -n 1)
-    local remote="$(echo "$remote" | cut -d'=' -f2)"
-    local remote="${remote:1:-1}"
+    local remote
+    remote=$(curl -sS https://raw.githubusercontent.com/Anonoei/anosh/refs/heads/main/nix//main 2>/dev/null | grep "ANOSH_VERSION" | tail -n 1)
+    remote="$(echo "$remote" | cut -d'=' -f2)"
+    remote="${remote:1:-1}"
     echo "$remote"
 }
 
@@ -85,27 +86,27 @@ ASH_CMD=$1
 shift
 case $ASH_CMD in
     h|help)
-        _extra_anosh_help $*
+        _extra_anosh_help "$@"
         ;;
     i|install)
-        _extra_anosh_install $*
+        _extra_anosh_install "$@"
         ;;
     R|reinstall)
-        _extra_anosh_reinstall $*
+        _extra_anosh_reinstall "$@"
         ;;
     U|uninstall)
-        _extra_anosh_uninstall $*
+        _extra_anosh_uninstall "$@"
         ;;
     u|update)
-        _extra_anosh_update $*
+        _extra_anosh_update "$@"
         ;;
     d|deps)
         _extra_anosh_deps
         ;;
     s|state)
-        _extra_anosh_state $*
+        _extra_anosh_state "$@"
         ;;
     *)
-        _ash_fmt_help_unk "anosh" $ASH_CMD $*
+        _ash_fmt_help_unk "anosh" "$ASH_CMD" "$@"
         ;;
 esac
