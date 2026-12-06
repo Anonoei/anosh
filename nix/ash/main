@@ -33,15 +33,9 @@ function _extra_anosh_reinstall {
 
 function _extra_anosh_uninstall {
     echo "Uninstalling..."
-    local FILE_START
-    local FILE_END
-    FILE_START=$(grep -Fn '# --- AnoSH Begin --- #' $HOME/.${ANOSH_SHELL}rc | awk -F: '{print $1}')
-    FILE_END=$(grep -Fn '# --- AnoSH End--- #' $HOME/.${ANOSH_SHELL}rc | awk -F: '{print $1}')
-
-    echo "Removing lines from $HOME/.${ANOSH_SHELL}rc"
-    ((FILE_START--))
-    ((FILE_END++))
-    sed "${FILE_START},${FILE_END}d" $HOME/.${ANOSH_SHELL}rc > $HOME/.${ANOSH_SHELL}rc
+    local RC="$HOME/.${ANOSH_SHELL}rc"
+    echo "Removing AnoSH block from $RC"
+    sed -i '/^# --- AnoSH Begin --- #$/,/^# --- AnoSH End--- #$/d' "$RC"
 
     echo "Deleting $ANOSH_INST"
     rm -rf $ANOSH_INST

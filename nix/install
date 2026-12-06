@@ -65,7 +65,7 @@ function anosh_updaterc {
     # $2 = name of shell
     if [ -f "$1" ]; then
         if ! grep -q "^source $AINST_ROOT/src/nix/main $2" "$1"; then
-            echo "Updaing $INST_RC..."
+            echo "Updating $1..."
             echo "" >> $1
             echo "# --- AnoSH Begin --- #" >> $1
             echo "source $HOME/.local/ash/a.sh" >> $1
@@ -79,7 +79,7 @@ function anosh_updaterc {
     fi
 }
 
-function AINST_CONFIG {
+function anosh_config {
     if [ ! -f "$AINST_CONFIG/anosh.conf" ]; then
         echo "Copying AnoSH configuration"
         cp "$AINST_ROOT/src/nix/anosh.conf.default" "$AINST_CONFIG/anosh.conf"
@@ -109,7 +109,7 @@ function anosh_post {
     INST_SHELL=$1
     INST_RC=".${INST_SHELL}rc"
     anosh_updaterc "$HOME/$INST_RC" $INST_SHELL
-    AINST_CONFIG
+    anosh_config
     anosh_ash
 }
 

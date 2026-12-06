@@ -20,7 +20,7 @@ fi
 # fi
 
 ANOSH_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && cd ../.. && pwd)"
-ash new config "AnoSH" -f "$ANOSH_CONFIG/anosh.conf" -d "$ANOSH_ROOT/src/nix/anosh.conf.defaults"
+ash new config "AnoSH" -f "$ANOSH_CONFIG/anosh.conf" -d "$ANOSH_ROOT/src/nix/anosh.conf.default"
 ash new log "AnoSH" -l "$(AnoSH_get "LOG_LEVEL")"
 AnoSH_debug "main" "Starting up AnoSH v${ANOSH_VERSION}!"
 
@@ -42,7 +42,7 @@ ASH_SHELL=$1
 
 if [[ ! -f "$ANOSH_CONFIG/anosh.conf" ]]; then
     AnoSH_warn "main" "Failed to find configuration!"
-    cp "$ANOSH_CONFIG/src/nix/anosh.conf.defaults" "$ANOSH_CONFIG/anosh.conf"
+    cp "$ANOSH_ROOT/src/nix/anosh.conf.default" "$ANOSH_CONFIG/anosh.conf"
     return
 fi
 
@@ -109,7 +109,7 @@ if [[ $- == *i* ]]; then # interactive shell
     fi
 
     ANOSH_TIMER=$(($(date +%s%N | cut -b1-13)-$ANOSH_TIMER))
-    ANOSH_TIMER="$(($ANOSH_TIMER/1000)).${ANOSH_TIMER:-3}"
+    printf -v ANOSH_TIMER '%d.%03d' $((ANOSH_TIMER/1000)) $((ANOSH_TIMER%1000))
     AnoSH_info "main" "AnoSH initialized after ${ANOSH_TIMER}s"
 else
     AnoSH_debug "main" "Not running in interactive shell"
