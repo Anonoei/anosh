@@ -1,0 +1,80 @@
+#!/bin/bash
+# AnoSH dependency installer. Run explicitly: `ash x anonoei/anosh deps`
+# (also called by the installer). Nothing here runs at shell startup.
+#
+# Overrides (env): ANOSH_NAVI_VERSION
+set -u
+
+ANOSH_ROOT="${ANOSH_ROOT:-$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)}"
+BIN="$ANOSH_ROOT/plugins/bin"
+NAVI_VERSION="${ANOSH_NAVI_VERSION:-2.23.0}"
+
+if [[ -z "${ASH_ROOT:-}" ]]; then
+    source "${HOME}/.local/ash/a.sh"
+fi
+source "$ASH_ROOT/lib/common.sh"
+
+mkdir -p "$BIN"
+
+function _need {
+    # true if neither our plugin dir nor PATH has $1
+    [[ ! -f "$BIN/$1" ]] && ! ash_has "$1"
+}
+
+function dep_packages {
+    local pkg missing=()
+    for pkg in tree fzf; do
+        ash_has "$pkg" || missing+=("$pkg")
+    done
+    if [[ ${#missing[@]} -eq 0 ]]; then
+        return
+    fi
+    echo "Installing packages: ${missing[*]}"
+    ash extra pkg install "${missing[@]}"
+}
+
+function dep_starship {
+    _need starship || return 0
+    echo "Installing starship..."
+    sh <(curl -fsSL "https://starship.rs/install.sh") -y --bin-dir "$BIN"
+}
+
+function dep_zoxide {
+    _need zoxide || return 0
+    echo "Installing zoxide..."
+    bash <(curl -fsSL "https://raw.githubusercontent.com/ajeetdsouza/zoxide/main/install.sh") --bin-dir "$BIN"
+}
+
+function dep_atuin {
+    _need atuin || return 0
+    echo "Installing atuin..."
+    sh <(curl --proto '=https' --tlsv1.2 -LsSf https://github.com/atuinsh/atuin/releases/latest/download/atuin-installer.sh) --no-modify-path || return 1
+    mv "${HOME}/.atuin/bin/atuin" "$BIN/atuin"
+    [[ -f "${HOME}/.atuin/bin/atuin-update" ]] && mv "${HOME}/.atuin/bin/atuin-update" "$BIN/atuin-update"
+    rm -rf "${HOME}/.atuin"
+    "$BIN/atuin" import auto
+}
+
+function dep_navi {
+    _need navi || return 0
+    local arch
+    case "$(uname -m)" in
+        x86_64) arch="x86_64-unknown-linux-musl" ;;
+        *)
+            echo "navi: unsupported architecture $(uname -m), skipping" >&2
+            return 0
+            ;;
+    esac
+    echo "Installing navi ${NAVI_VERSION}..."
+    local tmp
+    tmp=$(mktemp -d)
+    curl -fsSL "https://github.com/denisidoro/navi/releases/download/v${NAVI_VERSION}/navi-v${NAVI_VERSION}-${arch}.tar.gz" | tar -xz -C "$tmp" || { rm -rf "$tmp"; return 1; }
+    mv "$tmp/navi" "$BIN/navi"
+    rm -rf "$tmp"
+}
+
+rc=0
+for step in dep_packages dep_starship dep_zoxide dep_atuin dep_navi; do
+    $step || { echo "$step failed" >&2; rc=1; }
+done
+exit $rc

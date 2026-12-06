@@ -20,32 +20,5 @@ done
 AnoSH_trace "common.packages" "Needed packages: '${needed_pkgs[@]}'"
 
 if [[ ! ${#needed_pkgs[@]} -eq 0 ]]; then
-    case $ASH_PKGMAN in
-        pacman)
-            ;;
-        apt)
-            if [[ ${needed_pkgs[@]} =~ "eza" ]]; then
-                sudo mkdir -p /etc/apt/keyrings
-                wget -qO- https://raw.githubusercontent.com/eza-community/eza/main/deb.asc | sudo gpg --dearmor -o /etc/apt/keyrings/gierens.gpg
-                echo "deb [signed-by=/etc/apt/keyrings/gierens.gpg] http://deb.gierens.de stable main" | sudo tee /etc/apt/sources.list.d/gierens.list
-                sudo chmod 644 /etc/apt/keyrings/gierens.gpg /etc/apt/sources.list.d/gierens.list
-                sudo apt update
-            fi
-            if [[ ${needed_pkgs[@]} =~ "fastfetch" ]]; then
-                needed_pkgs=( "${needed_pkgs[@]/fastfetch}" )
-                curl -L https://github.com/fastfetch-cli/fastfetch/releases/download/2.30.1/fastfetch-linux-amd64.deb > fastfetch.deb
-                sudo apt install ./fastfetch.deb
-                rm fastfetch.deb
-            fi
-            ;;
-        *)
-            AnoSH_warn "common.packages" "Unsupported package manager: $ASH_PKGMAN"
-            ;;
-    esac
-
-    AnoSH_info "common.packages" "Installing ${needed_pkgs[@]}"
-    ash x pkg install ${needed_pkgs[@]}
-    for plug in ${needed_pkgs[@]}; do
-        ANOSH_PLUGS+=("$plug")
-    done
+    AnoSH_warn "common.packages" "Missing packages: ${needed_pkgs[*]}. Run: ash x anonoei/anosh deps"
 fi

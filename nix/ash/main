@@ -12,6 +12,7 @@ function _extra_anosh_help {
         "R|reinstall;reinstall_AnoSH"
         "U|uninstall;uninstall_AnoSH"
         "u|update;update_AnoSH"
+        "d|deps;install_dependencies"
         "s|state;configuration_helper"
         )
     _ash_fmt_help_items "${ash_arg[@]}"
@@ -60,6 +61,10 @@ function _extra_anosh_update {
     fi
 }
 
+function _extra_anosh_deps {
+    ANOSH_ROOT="$ANOSH_ROOT" bash "$ANOSH_INST/nix/common/deps"
+}
+
 function _extra_anosh_state {
     echo "ANOSH_VERSION........$ANOSH_VERSION"
     echo "ANOSH_CONFIG.........$ANOSH_CONFIG"
@@ -93,6 +98,9 @@ case $ASH_CMD in
         ;;
     u|update)
         _extra_anosh_update $*
+        ;;
+    d|deps)
+        _extra_anosh_deps
         ;;
     s|state)
         _extra_anosh_state $*

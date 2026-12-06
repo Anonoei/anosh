@@ -6,6 +6,17 @@ AINST_ROOT="${HOME}/.local/anosh"
 AINST_CONFIG="${HOME}/.config/anosh"
 # ---------------------- #
 
+# --- bootstrap shared helpers (installed copy, else fetched) --- #
+if ! declare -F ash_has &>/dev/null; then
+    _ASH_LIB="${ASH_ROOT:-$HOME/.local/ash}/lib/common.sh"
+    if [[ -f "$_ASH_LIB" ]]; then
+        source "$_ASH_LIB"
+    else
+        source <(curl -fsSL "https://raw.githubusercontent.com/${ASH_GH_ORG:-anonoei}/ash-cli/main/lib/common.sh") || { echo "Failed to fetch ash-cli lib" >&2; exit 1; }
+    fi
+fi
+# --------------------------------------------------------------- #
+
 ANOSH_SHELLS=(bash zsh pwsh)
 
 ARG_SHELL=
@@ -34,19 +45,16 @@ function _parse_args {
             ;;
         -p|--plugins)
             ARG_PLUGINS=1
-            shift
             ;;
         -u|--user)
             ARG_USER=1
-            shift
             ;;
         *)
             echo "Unknown argument! $AINST_ARG"
             exit 1
             ;;
     esac
-    _parse_args $*
-
+    _parse_args "$@"
 }
 
 function anosh_remove_plugins {
@@ -99,6 +107,11 @@ function anosh_ash {
     fi
 }
 
+function anosh_deps {
+    # Install plugin binaries and packages (not done at shell startup anymore)
+    ANOSH_ROOT="$AINST_ROOT" bash "$AINST_ROOT/src/nix/common/deps"
+}
+
 function anosh_pre {
     mkdir -p $AINST_ROOT
     mkdir -p $AINST_CONFIG
@@ -111,6 +124,7 @@ function anosh_post {
     anosh_updaterc "$HOME/$INST_RC" $INST_SHELL
     anosh_config
     anosh_ash
+    anosh_deps
 }
 
 
@@ -130,16 +144,13 @@ then
         _show_help
         exit 3
     fi
-    _parse_args $*
+    _parse_args "$@"
     echo '    ___               _____ __  __'
     echo '   /   |  ____  ____ / ___// / / /'
     echo '  / /| | / __ \/ __ \\__ \/ /_/ / '
     echo ' / ___ |/ / / / /_/ /__/ / __  /  '
     echo '/_/  |_/_/ /_/\____/____/_/ /_/   '
-    if ! command -v git &> /dev/null; then
-        echo "Missing required package: git"
-        exit 10
-    fi
+    ash_require git || exit 10
 
     # echo "Arguments:"
     # echo "shell: $ARG_SHELL"
@@ -156,7 +167,7 @@ then
 
     anosh_pre
     echo "Cloning AnoSH..."
-    git clone $AINST_SRC "${AINST_ROOT}/src"
+    ash_git_clone_or_update "$AINST_SRC" "${AINST_ROOT}/src"
     anosh_post $ARG_SHELL
 
     echo -n "Installed! Running AnoSH"
