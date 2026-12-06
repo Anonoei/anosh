@@ -2,13 +2,13 @@
 # (C) Anonoei, Licenced under the MIT license
 
 AINST_SRC="https://github.com/Anonoei/anosh"
-AINST_ROOT="${HOME}/.local/anosh"
-AINST_CONFIG="${HOME}/.config/anosh"
+AINST_ROOT="${ASH_PREFIX:-$HOME/.local}/anosh"
+AINST_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/anosh"
 # ---------------------- #
 
 # --- bootstrap shared helpers (installed copy, else fetched) --- #
 if ! declare -F ash_has &>/dev/null; then
-    _ASH_LIB="${ASH_ROOT:-$HOME/.local/ash}/lib/common.sh"
+    _ASH_LIB="${ASH_ROOT:-${ASH_PREFIX:-$HOME/.local}/ash}/lib/common.sh"
     if [[ -f "$_ASH_LIB" ]]; then
         source "$_ASH_LIB"
     else
@@ -76,7 +76,7 @@ function anosh_updaterc {
             echo "Updating $1..."
             echo "" >> $1
             echo "# --- AnoSH Begin --- #" >> $1
-            echo "source $HOME/.local/ash/a.sh" >> $1
+            echo "source ${ASH_PREFIX:-$HOME/.local}/ash/a.sh" >> $1
             echo "source $AINST_ROOT/src/nix/main $2" >> $1
             echo "# --- AnoSH End--- #" >> $1
             echo "" >> $1
@@ -95,7 +95,7 @@ function anosh_config {
 }
 
 function anosh_ash {
-    if [[ ! -d "$HOME/.config/ash" ]]; then
+    if [[ ! -d "${XDG_CONFIG_HOME:-$HOME/.config}/ash" ]]; then
         echo "Installing ASH"
         $SHELL <(curl -sS "https://raw.githubusercontent.com/anonoei/ash-cli/main/install")
     else

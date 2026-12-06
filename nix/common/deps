@@ -10,7 +10,7 @@ BIN="$ANOSH_ROOT/plugins/bin"
 NAVI_VERSION="${ANOSH_NAVI_VERSION:-2.23.0}"
 
 if [[ -z "${ASH_ROOT:-}" ]]; then
-    source "${HOME}/.local/ash/a.sh"
+    source "${ASH_PREFIX:-$HOME/.local}/ash/a.sh"
 fi
 source "$ASH_ROOT/lib/common.sh"
 

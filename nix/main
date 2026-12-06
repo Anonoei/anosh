@@ -7,7 +7,7 @@
 # Source: https://github.com/anonoei/anosh
 # License: MIT
 ANOSH_VERSION="0.13.3"
-ANOSH_CONFIG="$HOME/.config/anosh"
+ANOSH_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/anosh"
 ANOSH_TIMER=$(date +%s%N | cut -b1-13)
 
 if [[ -z $ASH_VERSION ]]; then
@@ -60,7 +60,7 @@ fi
 
 ANOSH_PLUGS=()
 if [[ -z "$ASH_ROOT" ]]; then
-    source ${HOME}/.local/ash/a.sh
+    source ${ASH_PREFIX:-$HOME/.local}/ash/a.sh
 fi
 if [[ -z "$ASH_PKGMAN" ]]; then
     ASH_PKGMAN=$(bash $ASH_ROOT/extras.d/pkg.d/pkgman)

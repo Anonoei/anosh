@@ -47,8 +47,8 @@ if [[ ${ANOSH_PLUGS[@]} =~ "atuin" ]]; then
         mkdir -p $ANOSH_CONFIG/atuin
         ln -s $ANOSH_INST/plugins/atuin/config.toml $ANOSH_CONFIG/atuin/config.toml
         ln -s $ANOSH_INST/plugins/atuin/themes $ANOSH_CONFIG/atuin/themes
-        [[ -d "${HOME}/.config/atuin" ]] && mv "${HOME}/.config/atuin" "${HOME}/.config/atuin.bak"
-        ln -s "$ANOSH_CONFIG/atuin" "${HOME}/.config/atuin"
+        [[ -d "${XDG_CONFIG_HOME:-$HOME/.config}/atuin" ]] && mv "${XDG_CONFIG_HOME:-$HOME/.config}/atuin" "${XDG_CONFIG_HOME:-$HOME/.config}/atuin.bak"
+        ln -s "$ANOSH_CONFIG/atuin" "${XDG_CONFIG_HOME:-$HOME/.config}/atuin"
     fi
 fi
 
@@ -57,8 +57,8 @@ if [[ ${ANOSH_PLUGS[@]} =~ "navi" ]]; then
     if [ ! -L "$ANOSH_CONFIG/navi.yaml" ]; then
         AnoSH_debug "common.plugins" "Linking navi config to user dir"
         ln -s $ANOSH_INST/plugins/navi.yaml $ANOSH_CONFIG/navi.yaml
-        mkdir -p $HOME/.config/navi
-        ln -s $ANOSH_CONFIG/navi.yaml $HOME/.config/navi/config.yaml
+        mkdir -p ${XDG_CONFIG_HOME:-$HOME/.config}/navi
+        ln -s $ANOSH_CONFIG/navi.yaml ${XDG_CONFIG_HOME:-$HOME/.config}/navi/config.yaml
     fi
 fi
 
@@ -67,8 +67,8 @@ if command -v alacritty &> /dev/null; then
     if [ ! -L "$ANOSH_CONFIG/alacritty" ]; then
         AnoSH_debug "common.plugins" "Linking alacritty config to user dir"
         ln -s $ANOSH_INST/plugins/alacritty $ANOSH_CONFIG/alacritty
-        mkdir -p "${HOME}/.config"
-        [[ -d "${HOME}/.config/alacritty" ]] && mv "${HOME}/.config/alacritty" "${HOME}/.config/alacritty.bak"
-        ln -s "$ANOSH_CONFIG/alacritty" "${HOME}/.config/alacritty"
+        mkdir -p "${XDG_CONFIG_HOME:-$HOME/.config}"
+        [[ -d "${XDG_CONFIG_HOME:-$HOME/.config}/alacritty" ]] && mv "${XDG_CONFIG_HOME:-$HOME/.config}/alacritty" "${XDG_CONFIG_HOME:-$HOME/.config}/alacritty.bak"
+        ln -s "$ANOSH_CONFIG/alacritty" "${XDG_CONFIG_HOME:-$HOME/.config}/alacritty"
     fi
 fi
