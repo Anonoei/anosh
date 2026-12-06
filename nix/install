@@ -107,19 +107,18 @@ function anosh_config {
 function anosh_ash {
     if [[ ! -d "${XDG_CONFIG_HOME:-$HOME/.config}/ash" ]]; then
         echo "Installing ASH"
-        $SHELL <(curl -sS "https://raw.githubusercontent.com/anonoei/ash-cli/main/install")
+        $SHELL <(curl -sS "$(ash_gh_raw ash-cli install)")
     else
+        local a_sh="${ASH_ROOT:-${ASH_PREFIX:-$HOME/.local}/ash}/a.sh"
+        if ! command -v ash &> /dev/null && [[ -f "$a_sh" ]]; then
+            source "$a_sh"
+        fi
         if ! command -v ash &> /dev/null; then
             echo "ash is installed but not properly sourced?"
         else
             ash update # make sure ash is up to date
         fi
     fi
-}
-
-function anosh_deps {
-    # Install plugin binaries and packages (not done at shell startup anymore)
-    ANOSH_ROOT="$AINST_ROOT" bash "$AINST_ROOT/src/nix/common/deps"
 }
 
 function anosh_pre {
