@@ -26,3 +26,8 @@ transparent_background_colors = true
 style = { shape = "Block", blinking = "On" }
 blink_interval = 500
 unfocused_hollow = true
+
+[[keyboard.bindings]]
+key = "Return"
+mods = "Shift"
+chars = "\u001B\r"
