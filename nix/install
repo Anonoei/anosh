@@ -121,6 +121,11 @@ function anosh_ash {
     fi
 }
 
+function anosh_deps {
+    # Install plugin binaries and packages (not done at shell startup anymore)
+    ANOSH_ROOT="$AINST_ROOT" bash "$AINST_ROOT/src/nix/common/deps"
+}
+
 function anosh_pre {
     mkdir -p "$AINST_ROOT" "$AINST_CONFIG"
     ash_backup_path "${AINST_ROOT}/src"
