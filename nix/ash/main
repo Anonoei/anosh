@@ -53,16 +53,10 @@ function _extra_anosh_remote_version {
 function _extra_anosh_update {
     AnoSH_info "ash.common" "Updating from $ANOSH_HOME"
 
-    local lver=$ANOSH_VERSION
-    local rver=$(_extra_anosh_remote_version)
-    local is_updated=$(ash is_updated "$lver" "$rver")
-
-    if [[ $is_updated -eq 0 ]]; then
-        echo "Updating ANOSH from v${lver} to v${rver}!"
-        ash git_update "$ANOSH_INST" "origin/main"
+    ash git_update "$ANOSH_INST"
+    # 2 = pulled new commits; restart the shell to load them
+    if [[ $? -eq 2 ]]; then
         exec $ANOSH_SHELL
-    else
-        echo "ANOSH (v${lver}) is up to date."
     fi
 }
 
