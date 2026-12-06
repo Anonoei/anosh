@@ -39,7 +39,7 @@ function _extra_anosh_uninstall {
     sed -i '/^# --- AnoSH Begin --- #$/,/^# --- AnoSH End--- #$/d' "$RC"
 
     echo "Deleting $ANOSH_INST"
-    rm -rf $ANOSH_INST
+    command rm -rf "$ANOSH_INST"
     echo "AnoSH has been uninstalled!"
     exec $ANOSH_SHELL
 }

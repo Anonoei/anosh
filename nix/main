@@ -39,6 +39,7 @@ if [[ ! ${ANOSH_SHELLS[@]} =~ "$1" ]]; then
     return
 fi
 ASH_SHELL=$1
+ANOSH_SHELL=$1
 
 if [[ ! -f "$ANOSH_CONFIG/anosh.conf" ]]; then
     AnoSH_warn "main" "Failed to find configuration!"
